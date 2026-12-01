@@ -49,8 +49,11 @@ void reorderList(ListNode* head){
     ListNode* h1 = head;
     ListNode* h2 = midElement(head);
 
-    h1->next = nullptr; // cutoff the linked list at the center
-    
+    // cutoff the linked list at the center
+    ListNode* cut = h2;
+    h2 = h2->next;
+    cut->next = nullptr;
+
     // reverse second half
     
     h2 = reverseList(h2);
