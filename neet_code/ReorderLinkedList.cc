@@ -11,7 +11,7 @@ struct ListNode {
 };
 
 ListNode* reverseList(ListNode* head) {
-    if (!head) return nullptr;
+    if (head == nullptr) return nullptr;
 
     ListNode* prev = nullptr;
     ListNode* next;
@@ -28,6 +28,8 @@ ListNode* reverseList(ListNode* head) {
 }
 
 ListNode* midElement(ListNode* head){
+    if (head == nullptr) return nullptr;
+    
     ListNode* slow = head;
     ListNode* fast = head->next;
 
@@ -43,10 +45,9 @@ void reorderList(ListNode* head){
     if (head == nullptr || head->next == nullptr) return;
 
     // split at center
-    ListNode* mid = midElement(head);
 
     ListNode* h1 = head;
-    ListNode* h2 = mid;
+    ListNode* h2 = midElement(head);
 
     h1->next = nullptr; // cutoff the linked list at the center
     
