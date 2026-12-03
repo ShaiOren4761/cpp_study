@@ -22,44 +22,32 @@ struct CompareNodes{
 ListNode* mergeKLists(vector<ListNode*>& lists) {
     // init - insert first node of each list into the mins heap
     priority_queue <ListNode*, vector<ListNode*>, CompareNodes> mins;
-    for (ListNode* list : lists){
-        if (list != nullptr){
-            mins.push(list);
+    for (ListNode* head : lists){
+        if (head != nullptr){
+            mins.push(head);
         }
     }    
     if (mins.empty()) return nullptr;
 
     // init - set first min node in heap as the list into which we'll append elements
     ListNode* result = mins.top();
-    
     mins.pop();
     if (result->next != nullptr) mins.push(result->next);
 
     // pop min node at heap, add to final list, advance pointer and push back until nullptr
-    ListNode* new_min;
-    ListNode* next;
     ListNode* current = result;
-    ListNode* current_next = current->next;
+    ListNode* new_min;
+    ListNode* temp;
 
     while (!mins.empty()){
-        if (mins.top() == current->next){ // next min node is in final list
-            current = current->next;
-            current_next = current->next;
-            mins.pop();
-            if (current_next != nullptr) mins.push(current);
-        }
-        else{ // next min node is a different list
-            new_min = mins.top();
-            next = mins.top()->next;
+        new_min = mins.top();
+        mins.pop();
 
-            current->next = new_min;
-            new_min->next = current_next;
-            current = current_next;
-            
-            mins.pop();
-            mins.push(next);
-        }
+        if (new_min->next != nullptr)
+            mins.push(new_min->next);
 
+        current->next = new_min;
+        current = new_min;
     }
 
     return result;
