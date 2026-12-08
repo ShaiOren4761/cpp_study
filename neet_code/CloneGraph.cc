@@ -1,8 +1,8 @@
 #include <iostream>
 #include <vector>
 #include <queue>
-#include <unordered_set>
 #include <unordered_map>
+#include <unordered_set>
 #include <algorithm>
 
 using namespace std;
@@ -26,35 +26,38 @@ public:
     }
 };
 
-Node* cloneGraph(Node* node) { // Fix this. 1am ain't good for you.
-    // init root
+Node* cloneGraph(Node* node) {
     if (node == nullptr) return nullptr;
-    Node* root = new Node(node->val);
-    for (Node* n: node->neighbors) root->neighbors.emplace_back(new Node(n->val, {root}));
+    
+    // init root
+    Node* root = new Node(node->val); // root copied
 
-    // init adj queue + seen set with root
+    // init adj queue + seen map
     queue<Node*> old_adj{};
-    for (Node* n: node->neighbors) old_adj.push(n);
-    
     queue<Node*> new_adj{};
-    for (Node* n: root->neighbors) new_adj.push(n);
-    
-    unordered_set<int> seen{node->val};
+ 
+    old_adj.push(node);
+    new_adj.push(root);
 
-    // loop: visit from adj list FIFO. add adj to queue if not in seen. end loop when no adj left.
+    unordered_map<Node*, Node*> seen{{node, root}}; // input graph node ptr : copy graph node ptr
 
+    // loop: visit adj list FIFO. add adj to queue if not in seen.
     while (!old_adj.empty()){
         
         for (Node* n: old_adj.front()->neighbors) {
-            Node* n_cpy = new Node(n->val);
-            if (seen.count(n_cpy->val)) continue;
+            if (seen.count(n)){ // Node already exists, copy it's ptr into adj list
+                new_adj.front()->neighbors.push_back(seen[n]);
+            }
+            else{ // Create new node for adj of current node, init empty adj list
+                Node* n_cpy = new Node(n->val);            
+                new_adj.front()->neighbors.push_back(n_cpy);
 
-            new_adj.front()->neighbors.emplace_back(new Node(n_cpy->val, {n_cpy}));
-            old_adj.push(n);
-            new_adj.push(n_cpy);
+                old_adj.push(n);
+                new_adj.push(n_cpy);
+                seen[n] = n_cpy;
+            }
         }
         
-        seen.insert(old_adj.front()->val);
         old_adj.pop();
         new_adj.pop();
     }
@@ -204,3 +207,5 @@ int main() {
 
     return 0;
 }
+
+
