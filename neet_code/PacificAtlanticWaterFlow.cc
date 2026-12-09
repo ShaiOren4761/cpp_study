@@ -4,50 +4,53 @@
 
 using namespace std;
 
+
+// Reachable by which ocean flags
 struct flags{
     bool Pacific = false;
     bool Atlantic = false;
 };
 
 
+/// Traversal directions
 pair<int,int> directions[4] = {{1,0},{-1,0},{0,-1},{0,1}};
 
 
+// Valid index and correct height difference
 bool ValidMove(vector<vector<int>>& heights, int i, int j, int next_i, int next_j){
-    // Valid index and correct height difference
-    if ((next_i >= 0 && next_i < heights.size()) && (next_j >=0 && next_j < heights[i].size())
-            && (heights[i][j] < heights[next_i][next_j])) return true;
+    if ((next_i >= 0 && next_i < heights.size()) && (next_j >=0 && next_j < heights[next_i].size())
+            && (heights[i][j] <= heights[next_i][next_j])) return true;
     return false;
 }
 
 
+// In a DFS manner, traverse the grid using legal directions. Using the current cell, determine -  
+    //  Does the next legal cell already reach the oceans I can? 
+    //  True - current path is exhausted, end run. 
+    //  False - Update flags and continue to the next cell.
 void DFS(vector<vector<int>>& heights, vector<vector<flags>>& reach, int i, int j){
-    // DFS visit conditions:
-    //  if the cell's flag that corresponds the flag of the initial cell's ocean isn't raised, raise it.
-    //  otherwise - if the flag is already raised - end that path.
-    
     for (auto direction : directions){
         if (ValidMove(heights, i, j, i+direction.first, j+direction.second)){
             auto current_reach = &reach[i][j];
             auto next_reach = &reach[i+direction.first][j+direction.second];
 
-            if (current_reach->Atlantic && current_reach->Pacific){ // Both Oceans Corner Edge Case
-                if (current_reach->Atlantic != next_reach->Atlantic && current_reach->Pacific != next_reach->Pacific) {
-                    next_reach->Atlantic += current_reach->Atlantic;
-                    next_reach->Pacific += current_reach->Pacific;
+            if (current_reach->Atlantic && current_reach->Pacific){
+                if (current_reach->Atlantic != next_reach->Atlantic || current_reach->Pacific != next_reach->Pacific) {
+                    next_reach->Atlantic = true;
+                    next_reach->Pacific = true;
                     DFS(heights, reach, i+direction.first, j+direction.second); 
                 }
             }
-            else if (current_reach->Atlantic){ // Atlantic DFS
+            else if (current_reach->Atlantic){
                 if (current_reach->Atlantic != next_reach->Atlantic) {
-                        next_reach->Atlantic += current_reach->Atlantic;
-                        DFS(heights, reach, i+direction.first, j+direction.second); 
+                    next_reach->Atlantic = true;
+                    DFS(heights, reach, i+direction.first, j+direction.second); 
                 }
             }
-            else{ // Pacific DFS
+            else{
                 if (current_reach->Pacific != next_reach->Pacific) {
-                        next_reach->Pacific += current_reach->Pacific;
-                        DFS(heights, reach, i+direction.first, j+direction.second); 
+                    next_reach->Pacific = true;
+                    DFS(heights, reach, i+direction.first, j+direction.second); 
                 }
             }
             
@@ -60,7 +63,7 @@ void DFS(vector<vector<int>>& heights, vector<vector<flags>>& reach, int i, int 
 vector<vector<int>> PacificAtlantic(vector<vector<int>>& heights) {
     // Create parallel grid that holds 2 flags - Atlantic and Pacific.
     // init flags for frame cells (row: 0, n, || column: 0, n) by ocean adjacency, the rest are (0,0)
-    vector<vector<flags>> reach;
+    vector<vector<flags>> reach; // Saves what oceans this cell can reach.
     
     for (int i=0; i<heights.size(); i++){
         reach.push_back({});
@@ -72,20 +75,16 @@ vector<vector<int>> PacificAtlantic(vector<vector<int>>& heights) {
         }
     }
     
-    // Run DFS for each cell in the frame of the grid (Meaning the cell has at least 1 flag up) 
-    // DFS visit conditions:
-    //  if the next cell's height is higher, it can connect to the current path. Raise flag of start ocean.
-    //  otherwise - if the flag is already raised - end that path.
-
+    // For each frame cell (can already reach the ocean cells) traverse the grid to find legal cells that connect to them. 
     for (int i=0; i < heights.size(); i++){
         for (int j=0; j<heights[i].size(); j++){
-            if (i == 0 || j == 0 || i == heights.size()-1 || j == heights[i].size()-1){ // Only border values
+            if (i == 0 || j == 0 || i == heights.size()-1 || j == heights[i].size()-1){
                 DFS(heights, reach, i, j);
             }
         }
     }
     
-    // Run over the flag matrix one last time, add every valid two flag cell to the return list.
+    // Run over the flag matrix, add every valid two flag cell to the return list.
     vector<vector<int>> result;
     for (int i=0; i < heights.size(); i++){
         for (int j=0; j<heights[i].size(); j++){
