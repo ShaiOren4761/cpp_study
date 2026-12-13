@@ -9,7 +9,7 @@ using namespace std;
 
 bool validTree(int n, vector<vector<int>>& edges) {
     if (edges.empty() && n == 1) return true;
-    // DAG has E = V - 1 edges. Check for that first.
+    // undirected trees have E = V - 1 edges. Check for that first.
     if (edges.size() != n-1) return false;
 
     // Convert edge list to adj list
@@ -29,7 +29,7 @@ bool validTree(int n, vector<vector<int>>& edges) {
     to_visit.push(edges[0][0]); // Start vertex - first vertex in first edge
     in_progress.insert(edges[0][0]); 
 
-    while(to_visit.empty()){
+    while(!to_visit.empty()){
 
         int current = to_visit.front();
 
@@ -46,7 +46,7 @@ bool validTree(int n, vector<vector<int>>& edges) {
         visited.insert(current);
     }
 
-    return true;
+    return visited.size() == n;
 };
 
 
