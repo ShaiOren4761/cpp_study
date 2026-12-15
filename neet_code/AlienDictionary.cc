@@ -1,30 +1,34 @@
-/*
-
-
-once we have the rule graph ready, we check it for loops via DFS - meaning check the topology of the graph, if no topology is possible (cycle detected) we return empty output.
-
-Otherwise, if we have topology, we return it + all other letters not in the rules (I'll find a way to track them)
-*/
-
 #include <iostream>
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 using namespace std;
 
+bool RulesValidity(unordered_map<char,vector<char>>& adj_list, unordered_set<char>&finalized, unordered_set<char>& seen, int visit){
+    if (!adj_list.count(visit)) {
+        finalized.insert(visit);
+        return true; // Dead end
+    }
+
+    if (seen.count(visit)) return false; // We're revisitng the same value. Loop!
+    
+    if (finalized.count(visit)) return true; // We've reached a finalized node. 
+
+    seen.insert(visit);
+    
+    for (int adj: adj_list[visit]) {
+        if (!RulesValidity(adj_list, finalized, seen, adj)) return false;
+    }
+
+    seen.erase(visit);
+    finalized.insert(visit);
+
+    return true;
+}
 
 string foreignDictionary(vector<string>& words) {
     // Phase 1 : Construct rule graph
-
-    /*
-    compare letter by letter every pair of words in sorted order
-
-    every equal pair of letters is boring
-    different pair - add an edge in the rule graph. ai < bi == [key: a : adj_list.push_back(bi)]
-    if the first word is shorter than second, just move on.
-    otherwise, we track if a difference was found. if no difference was found, we have a prefix.
-    once we find 1 rule we continue to the next pair.
-    */
 
     unordered_map<char,vector<char>> rules;
     string s1;
@@ -49,26 +53,26 @@ string foreignDictionary(vector<string>& words) {
 
     }
 
-    for (auto p: rules){
-        cout << p.first +": |";
-        for (auto c: p.second){
-            cout << c << " |";
-        }
-    }
-
-
     // Phase 2 : Check rule graph validity
+    unordered_set<char> seen;
+    unordered_set<char> finalized;
+    bool validity;
 
+    for (auto& node: rules){ // Map via DFS the graph, no cycles may exist in a valid ruleset.
+        validity = RulesValidity(rules, finalized, seen, node.first);
+        if (!validity) return "";
+    }
 
     // Phase 3 : Return rule graph letters + letters with no rules
 
-    return "";
+
+    return "a";
 }
 
 
 int main(){
 
-    vector<string> input = {"c", "d"};
-    foreignDictionary(input);
+    vector<string> input = {"hrn","hrf","er","enn","rfnn"};
+    cout << foreignDictionary(input);
     return 0;
 }
