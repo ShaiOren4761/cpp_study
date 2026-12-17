@@ -66,6 +66,19 @@ class DoublyLinkedList{
             cout << "\n";
         }
 
+        void destory(){
+            Node* n = _back->next;
+            Node* p = _back;
+
+            while (n != _front){
+                free(p);
+                p = n;
+                n = n->next;
+            }
+
+            free(_front);
+        }
+
     private:
         Node* _front = new Node{};
         Node* _back = new Node{};
@@ -96,8 +109,12 @@ private:
  * obj->put(key,value);
  */
 
-
  int main(){
+
+    DoublyLinkedList<int>::DoublyLinkedList<int>l;
+
+    l.append(1);
+    l.printList();
 
     return 0;
  }
