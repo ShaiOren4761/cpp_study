@@ -1,6 +1,8 @@
 #include <iostream>
 #include <unordered_map>
 
+using namespace std;
+
 template <typename T>
 class DoublyLinkedList{
     public:
@@ -8,16 +10,28 @@ class DoublyLinkedList{
             T value;
             Node* next;
             Node* prev;
+        };
+
+        DoublyLinkedList(){
+            _back->next = _front;
+            _front->prev = _back;
         }
         
-        void push_back(T value){
+        DoublyLinkedList(T value) : DoublyLinkedList() {
+            push_back(value);
+        }
+
+        Node* append(T value){
+            // add new node, considerd most recently used
             Node* n = new Node(value);
             
-            _back->next->prev = n;
-            n->next = _back->next->prev;
+            _front->prev->next = n;
+            n->prev = _front->prev;
 
-            _back->next = n;
-            n->prev = _back;
+            _front->prev = n;
+            n->next = _front;
+
+            return n;
         }
 
         void to_front(Node* n){
@@ -34,12 +48,27 @@ class DoublyLinkedList{
             _front->prev = n;
         }
 
-        void remove(){
+        void pop(){ // remove least recently used
+            Node* n = _back->next;
 
+            _back->next->next->prev = _back;
+            _back->next = _back->next->next;
+
+            free(n);
         }
+
+        void printList(){
+            Node* n = _back->next;
+            while (n != _front){
+                cout << n->value << " ,";
+                n = n->next;
+            }
+            cout << "\n";
+        }
+
     private:
-        Node* _front = new Node(NULL);
-        Node* _back = new Node(NULL);
+        Node* _front = new Node{};
+        Node* _back = new Node{};
 };
 
 class LRUCache {
@@ -49,7 +78,7 @@ public:
     }
     
     int get(int key) {
-        
+        return 0;
     }
     
     void put(int key, int value) {
@@ -66,3 +95,9 @@ private:
  * int param_1 = obj->get(key);
  * obj->put(key,value);
  */
+
+
+ int main(){
+
+    return 0;
+ }
