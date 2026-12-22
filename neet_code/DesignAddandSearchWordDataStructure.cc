@@ -42,52 +42,27 @@ public:
     }
     
     bool search(string word) {
-        Node* n = root;
-
-        for (int i=0; i < word.length(); i++){
-            char c = word[i];
-
-            if (n->ptrs.count(c)){
-                n = n->ptrs[c];
-            }
-            else if (c == '.'){
-                if (i+1 == word.length()) return true;
-
-                bool result;
-                for (auto next: n->ptrs){
-                    result += recursiveSearch(&word[i+1], next.second);
-                }
-
-                return result;
-            }
-            else{
-                return false;
-            }
-        }
-
-        return n->flag;
+        return recursiveSearch(word, root, 0);
     }
 
     private:
     Node* root;
 
-    bool recursiveSearch(string word, Node* n) {
-
-        for (int i=0; i < word.length(); i++){
+    bool recursiveSearch(const string& word, Node* n, int index) {
+  
+        for (int i=index; i < word.length(); i++){
             char c = word[i];
 
             if (n->ptrs.count(c)){
                 n = n->ptrs[c];
             }
             else if (c == '.'){
-                if (i+1 == word.length()) return true;
-
-                bool result;
-                for (auto next: n->ptrs){
-                    result += recursiveSearch(&word[i+1], next.second);
+                
+                for (const auto& next: n->ptrs){
+                    if (recursiveSearch(word, next.second, i+1)) return true;
                 }
 
-                return result;
+                return false;
             }
             else{
                 return false;
