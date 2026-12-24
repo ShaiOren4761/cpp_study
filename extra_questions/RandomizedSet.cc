@@ -32,7 +32,7 @@ public:
             mvals[vvals[index]] = index;
         }
 
-        vvals.erase(vvals.begin() + vvals.size()-1);
+        vvals.pop_back();
         mvals.erase(val);
 
         return true;
@@ -40,7 +40,6 @@ public:
 
     // function only gets called when we have a value in the set
     int getRandom(){
-        if (vvals.size() == 1) return vvals[0];
         int randIndex = rand() % (vvals.size());
         return vvals[randIndex];
     }
