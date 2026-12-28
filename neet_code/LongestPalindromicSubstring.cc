@@ -16,12 +16,7 @@ public:
             }
         }
 
-        string result = "";
-        for (int i = indices.first; i<=indices.second; i++){
-            result += s[i];
-        }
-
-        return result;
+        return s.substr(indices.first, indices.second - indices.first + 1);;
     }
 
     pair<int,int> palindromeLength(const string& s, int start){
@@ -53,9 +48,10 @@ public:
             eright++;
         }
 
+        // find longest pair
         pair<int,int> indices = {0,0};
-        if (lenOdd > lenEven) indices = {oleft, oright};
-        else indices = {eleft, eright};
+        if (lenOdd > lenEven) indices = {oleft+1, oright-1};
+        else indices = {eleft+1, eright-1};
 
         return indices;
     }
